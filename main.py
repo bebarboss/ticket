@@ -9,16 +9,16 @@ import random
 
 def fast_click(driver, element):
     driver.execute_script("arguments[0].click();", element)
-
+      
 chrome_options = Options()
 chrome_options.add_experimental_option("debuggerAddress", "127.0.0.1:9222")
 driver = webdriver.Chrome(options=chrome_options)
 wait = WebDriverWait(driver, 3)
 
-
 # while True:
+
 #     try:
-#         driver.get("https://booking.thaiticketmajor.com/booking/3m/zones.php?query=450&rdId=80493")
+#         driver.get("https://www.thaiticketmajor.com/performance/revamp-the-undead-story-first-premiere.html")
 #         button = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, ".btn-red.btn-buynow.btn-item")))
 #         fast_click(driver, button)
 
@@ -38,14 +38,12 @@ wait = WebDriverWait(driver, 3)
 #     except Exception as e:
 #         print(f"ERROR เข้าเว็บหรือคลิกไม่ได้: {e}, ลองใหม่อีกครั้ง\n")
 #         time.sleep(1)
-#         driver.refresh()
-
 
 while True:
     try:
-        driver.get("https://booking.thaiticketmajor.com/booking/3m/zones.php?query=450&rdId=80493")
+        driver.get("https://booking.thaiticketmajor.com/booking/3m/festival.php?k=40e0ce8abc662ad8d6a7b5f1d1a0e297b3036980&zone=M1V&round=80867")
         area = WebDriverWait(driver, 5).until(
-            EC.presence_of_element_located((By.CSS_SELECTOR, 'area[href*="#fixed.php#A"]'))
+            EC.presence_of_element_located((By.CSS_SELECTOR, 'area[href*="#fixed.php#SB"]'))
         )
         driver.execute_script("""
             let event = new MouseEvent('click', {
@@ -61,7 +59,6 @@ while True:
         time.sleep(1)
 
 
-# 🔁 ลูปเลือกที่นั่ง
 seat_count = 1
 selected_count = 0
 while True:
@@ -76,34 +73,35 @@ while True:
             seat_id = seat_div.get_attribute("id")
             try:
                 fast_click(driver, seat_div)
-                print(f"🪑 เลือกที่นั่ง: {seat_id}")
+                print(f"เลือกที่นั่ง: {seat_id}")
                 selected_count += 1
                 if selected_count >= seat_count:
                     break
             except Exception as e:
-                print(f"❌ คลิกที่นั่ง {seat_id} ไม่ได้: {e}")
+                print(f"คลิกที่นั่ง {seat_id} ไม่ได้: {e}")
                 continue
 
         if selected_count == 0:
-            print("❗ ไม่มีที่นั่งว่างเลย -> refresh 10s")
+            print("ไม่มีที่นั่งว่างเลย -> refresh 10s")
             time.sleep(5)
             driver.refresh()
             continue
 
     except Exception as e:
-        print(f"❌ เกิดข้อผิดพลาดตอนเลือกที่นั่ง")
+        print(f"เกิดข้อผิดพลาดตอนเลือกที่นั่ง")
+        time.sleep(5)
         driver.refresh()
         continue
 
-    # 🔁 ตรวจสอบว่าที่นั่งถูกเลือกสำเร็จ + จัดการ popup
+    
     try:
         seat_selected = driver.find_element(By.ID, "seat_m_selected").text.strip()
         if seat_selected:
-            print(f"✅ ที่นั่งถูกเลือก: {seat_selected} -> กด Submit")
+            print(f"ที่นั่งถูกเลือก: {seat_selected} -> กด Submit")
             button_submit = driver.find_element(By.CSS_SELECTOR, ".btn-red.btn-main-action.w-auto.right")
             fast_click(driver, button_submit)
 
-            # 🔁 ตรวจสอบ popup ถ้ามีให้ refresh และเริ่มใหม่
+
             try:
                 WebDriverWait(driver, 3).until(
                     EC.invisibility_of_element_located((By.CSS_SELECTOR, ".popup.popup-content.popup-l"))
@@ -118,13 +116,13 @@ while True:
             print("🎉 กด Submit สำเร็จ!")
             break
         else:
-            print("❗ ยังไม่มีที่นั่งถูกเลือก -> refresh")
+            print("ยังไม่มีที่นั่งถูกเลือก -> refresh")
 
             driver.refresh()
             time.sleep(3)
             selected_count = 0
 
     except Exception as e:
-        print(f"❌ ไม่พบปุ่ม Submit หรือที่นั่ง")
+        print(f"ไม่พบปุ่ม Submit หรือที่นั่ง")
         driver.refresh()
         selected_count = 0
